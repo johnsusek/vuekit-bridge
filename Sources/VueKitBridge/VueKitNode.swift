@@ -64,11 +64,14 @@ enum DelegateHandlerError: Error {
     // TODO: set delegate to a JS object, will fns be called there?
     // (export a JS object that respondsTo everything?)
 
-    if let textField = instance as? NSTextField {
-      delegate = TextFieldDelegate(node: self)
-      textField.delegate = delegate as? NSTextFieldDelegate
-    }
-    else if let collectionView = instance as? NSCollectionView {
+    // NSLog("Checking for delegate \(instance)")
+
+    // if let textField = instance as? NSTextField {
+    //   delegate = TextFieldDelegate(node: self)
+    //   textField.delegate = delegate as? NSTextFieldDelegate
+    // }
+    // else
+    if let collectionView = instance as? NSCollectionView {
       delegate = CollectionViewDelegate(node: self)
       collectionView.delegate = delegate as? NSCollectionViewDelegate
       collectionView.dataSource = delegate as? NSCollectionViewDataSource
@@ -86,6 +89,15 @@ enum DelegateHandlerError: Error {
     else if let browserView = instance as? NSBrowser {
       delegate = BrowserDelegate(node: self)
       browserView.delegate = delegate as? NSBrowserDelegate
+    }
+    // else if let toolbar = instance as? NSToolbar {
+    //   delegate = ToolbarDelegate(node: self)
+    //   toolbar.delegate = delegate as? NSToolbarDelegate
+    // }
+    else if let toolbar = instance as? NSToolbar {
+      NSLog("Set anydelegate for toolbar")
+      let del = AnyDelegate(node: self, "NSToolbarDelegate", "toolbar")
+      toolbar.delegate = del as? NSToolbarDelegate
     }
   }
 
