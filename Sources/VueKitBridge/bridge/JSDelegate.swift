@@ -17,6 +17,7 @@ class JSDelegate: NSObject {
 
     // Never respond to private selectors (that start with an underscore)
     if selectorParts.first != nil, selectorParts.first!.starts(with: "_") {
+      NSLog("[bridge:delegate] Skipping (\(selector))")
       return false
     }
 
@@ -26,7 +27,7 @@ class JSDelegate: NSObject {
     }
 
     if (!responds) {
-      // NSLog("[bridge:delegate] No callback \(callbackName) for (\(selector))")
+      NSLog("[bridge:delegate] No callback \(callbackName) for (\(selector))")
       return false
     }
 
@@ -43,12 +44,15 @@ class JSDelegate: NSObject {
   }
 
   func callJSDelegate(_ propName: String, _ args: [Any]) throws -> JSValue? {
+    NSLog("[bridge:delegate] callJSDelegate - \(propName)")
+
     if (node.props.value == nil) {
       NSLog("[bridge:delegate] Error: node.props.value == nil! for propName: ", propName)
       throw DelegateHandlerError.missingNodeProps
     }
 
     guard node.props.value.hasProperty(propName), let fn = node.props.value.forProperty(propName) else {
+      NSLog("[bridge:delegate] Error: missingJSHandler: ", propName)
       throw DelegateHandlerError.missingJSHandler
     }
 
@@ -75,7 +79,7 @@ class JSDelegate: NSObject {
 
     let delegatePropName = selectorToCallbackName(selector)
 
-    // NSLog("[bridge:delegate] Calling \(delegatePropName)")
+    NSLog("[bridge:delegate] Calling \(delegatePropName)")
 
     let res = try! self.callJSDelegate(delegatePropName, args)
 
